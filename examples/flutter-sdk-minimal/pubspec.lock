@@ -175,10 +175,10 @@ packages:
     dependency: "direct main"
     description:
       name: open4id_sdk
-      sha256: f468f103c5b36b4c1a4f846f5094b83d0d73d091aa4cb5dde6702f3578335743
+      sha256: "25a2c1a47d59c20847d91b1b5c9bc1b6ab02d47db3e359a78b11a7a451957244"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.4"
+    version: "1.0.6"
   path:
     dependency: transitive
     description:
