@@ -49,7 +49,7 @@ class _MinimalHomeState extends State<MinimalHome> {
       text: 'sdk_pk_1c91d1ee8bcf04e9226c09f291bd18c21ceeaa6f61b34203');
   final _endpoint = TextEditingController(text: 'https://id.open4id.com/api');
   final _redirectUri = TextEditingController(
-      text: _isIOS
+       text: _isApple
           ? 'com.open4id.example.ios://open4id/callback'
           : 'com.open4id.example.android://open4id/callback');
   final _portalOrigin =
@@ -58,12 +58,12 @@ class _MinimalHomeState extends State<MinimalHome> {
   final _password = TextEditingController();
 
   /// The dev application registers one native binding per platform
-  /// (Android package / iOS bundle id); forward to the right one.
-  static final bool _isIOS = Platform.isIOS;
+  /// (Android package / Apple-platform bundle id); forward to the right one.
+  static final bool _isApple = Platform.isIOS || Platform.isMacOS;
 
   /// The GCP **iOS-type** OAuth client bound to `com.open4id.example.ios`
   /// (dev fixture, registered on the development application). GoogleSignIn
-  /// requires it on iOS; the server-auth-code audience comes from
+  /// requires it on Apple platforms; the server-auth-code audience comes from
   /// `bootstrap().login.google.clientId` (the Web client). Mirrors the
   /// native iOS sample's `googleIosClientId` config field.
   final _googleIosClientId = TextEditingController(
@@ -111,7 +111,7 @@ class _MinimalHomeState extends State<MinimalHome> {
     _portalOrigin.dispose();
     _email.dispose();
     _password.dispose();
-    if (_isIOS) _googleIosClientId.dispose();
+    if (_isApple) _googleIosClientId.dispose();
     _logScroll.dispose();
     super.dispose();
   }
@@ -134,11 +134,11 @@ class _MinimalHomeState extends State<MinimalHome> {
       publicSdkKey: _publicKey.text.trim(),
       endpoint: _endpoint.text.trim(),
       redirectUri: _redirectUri.text.trim(),
-      packageName: _isIOS
+      packageName: _isApple
           ? 'com.open4id.example.ios'
           : 'com.open4id.example.android',
       portalOrigin: _portalOrigin.text.trim(),
-      googleIosClientId: _isIOS ? _googleIosClientId.text.trim() : null,
+      googleIosClientId: _isApple ? _googleIosClientId.text.trim() : null,
     );
   }
 

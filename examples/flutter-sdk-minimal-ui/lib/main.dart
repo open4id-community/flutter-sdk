@@ -39,8 +39,8 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
   Locale _locale = const Locale('en');
 
   /// The dev application registers one native binding per platform
-  /// (Android package / iOS bundle id); forward to the right one.
-  static final bool _isIOS = Platform.isIOS;
+  /// (Android package / Apple-platform bundle id); forward to the right one.
+  static final bool _isApple = Platform.isIOS || Platform.isMacOS;
 
   // Config fields
   final TextEditingController _appIdCtrl =
@@ -52,12 +52,12 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
       TextEditingController(text: 'https://id.open4id.com/api');
   final TextEditingController _redirectUriCtrl =
       TextEditingController(
-          text: _isIOS
+           text: _isApple
               ? 'com.open4id.example.ios://open4id/callback'
               : 'com.open4id.example.android://open4id/callback');
   final TextEditingController _packageNameCtrl =
       TextEditingController(
-          text: _isIOS
+           text: _isApple
               ? 'com.open4id.example.ios'
               : 'com.open4id.example.android');
   final TextEditingController _portalOriginCtrl =
@@ -65,7 +65,7 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
 
   /// The GCP **iOS-type** OAuth client bound to `com.open4id.example.ios`
   /// (dev fixture, registered on the development application). GoogleSignIn
-  /// requires it on iOS; the server-auth-code audience comes from
+  /// requires it on Apple platforms; the server-auth-code audience comes from
   /// `bootstrap().login.google.clientId` (the Web client). Ignored on
   /// Android, which binds via package name + SHA-1. Mirrors the native iOS
   /// sample's `googleIosClientId` config field.
@@ -117,7 +117,7 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
     _redirectUriCtrl.dispose();
     _packageNameCtrl.dispose();
     _portalOriginCtrl.dispose();
-    if (_isIOS) _googleIosClientIdCtrl.dispose();
+    if (_isApple) _googleIosClientIdCtrl.dispose();
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
@@ -137,7 +137,7 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
             ? null
             : _portalOriginCtrl.text.trim(),
         googleIosClientId:
-            _isIOS ? _googleIosClientIdCtrl.text.trim() : null,
+            _isApple ? _googleIosClientIdCtrl.text.trim() : null,
       );
       if (mounted) setState(() => _status = 'configured');
       debugPrint('Open4ID: configure ok');
@@ -503,7 +503,7 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
               _configField('Package Name', _packageNameCtrl),
               const SizedBox(height: 8),
               _configField('Portal Origin', _portalOriginCtrl),
-              if (_isIOS) ...[
+              if (_isApple) ...[
                 const SizedBox(height: 8),
                 _configField('Google iOS client ID', _googleIosClientIdCtrl),
               ],

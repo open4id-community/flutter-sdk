@@ -6,10 +6,10 @@ bootstrap, login UI with email/password, sign-up, guest, Google/GitHub/Apple soc
 sign-in, session management, `onAuthStateChanged` events, and the SDK's
 `Open4IDLoginDialog` modal.
 
-Uses the `open4id_sdk` Flutter plugin (0.3.4 from pub.dev) which delegates to
-`sdks/android/open4id-sdk/` (Java, version 0.3.3) via platform channels on
-Android, and to the native Swift SDK (`Open4IDSDK`, tag `v0.3.3`, resolved
-through the plugin's Swift Package manifest) on iOS.
+Uses `open4id_sdk` `^1.0.3` from pub.dev. It delegates to
+`sdks/android/open4id-sdk/` (Java 1.0.2) via platform channels on Android,
+and to the native Swift SDK (Open4IDSDK 1.0.2, resolved through the plugin's
+Swift Package manifests) on iOS and macOS.
 
 ## Prerequisites
 
@@ -25,13 +25,17 @@ through the plugin's Swift Package manifest) on iOS.
    account for the Google flow.
 4. For iOS: Xcode with the iOS 16.0+ deployment target. On first build the
    plugin resolves `Open4IDSDK` from
-   `https://github.com/open4id-community/ios-sdk` (tag `v0.3.3`) and
+   `https://github.com/open4id-community/ios-sdk` (version `1.0.2`) and
    `GoogleSignIn-iOS` via Swift Package Manager. The example's
    `ios/Runner/Info.plist` already registers the redirect scheme
    (`com.open4id.example.ios`) and the Google reversed client id, and the
    config panel prefills the GCP iOS-type Google client id. Debug/simulator
-   builds exercise everything except the Google keychain handshake (see
-   Notes); sign in with Google needs a physical device.
+    builds exercise everything except the Google keychain handshake (see
+    Notes); sign in with Google needs a physical device.
+5. For macOS: macOS 13.0+, Xcode, and Swift Package Manager enabled with
+   `flutter config --enable-swift-package-manager`. The checked-in macOS
+   runner includes the URL schemes, outbound-network entitlement, and
+   Keychain access group needed by Open4ID and Google Sign-In.
 
 ## Run
 
@@ -49,6 +53,13 @@ flutter run                 # pick an iOS simulator or a physical device
 flutter build ios --simulator --no-codesign   # simulator straight build
 ```
 
+```sh
+# macOS — Swift Package Manager must remain enabled:
+flutter run -d macos
+# or
+flutter build macos
+```
+
 ## Features
 
 | Feature | Description |
@@ -59,7 +70,7 @@ flutter build ios --simulator --no-codesign   # simulator straight build
 | **Login UI** | Flutter-built full-page screen with email/password, sign-up, forgot-password, guest |
 | **Login dialog** | SDK-provided `Open4IDLoginDialog` modal — same flows as the UI page |
 | **Login view** | SDK-provided `Open4IDAuthView` full-page view with session-aware account view |
-| **Google sign-in** | Interactive account picker on both platforms: Android `GoogleSignInIntent` via the plugin's `SocialAuthClient`; iOS the GoogleSignIn-iOS sheet via the plugin's `Open4IDSocialClient` (enable with the `Google iOS client ID` config field) |
+| **Google sign-in** | Interactive account picker on all platforms: Android `GoogleSignInIntent` via the plugin's `SocialAuthClient`; iOS uses the GoogleSignIn sheet and macOS its browser flow via `Open4IDSocialClient` (enable with the `Google iOS client ID` config field) |
 | **GitHub sign-in** | Custom Tab + deep-link callback via Portal bridge |
 | **Apple sign-in** | Custom Tab with `form_post` + deep-link callback via Portal bridge |
 | **Session** | Refresh, sign out, delete account, user info |
@@ -191,7 +202,8 @@ examples/flutter-sdk-minimal-ui/
 ├── ios/
 │   ├── Runner/Info.plist            # redirect + Google reversed-client-id URL schemes
 │   └── Runner.xcodeproj/…           # bundle com.open4id.example.ios, team LZACU2X449
-└── pubspec.yaml                     # depends on open4id_sdk ^0.3.4 (from pub.dev)
+├── macos/                            # macOS 13+ runner, URL schemes, entitlements
+└── pubspec.yaml                     # depends on open4id_sdk ^1.0.3 (from pub.dev)
 
 sdks/flutter/open4id_sdk/
 ├── lib/open4id_sdk.dart             # public Dart API

@@ -5,11 +5,10 @@ Mirrors the native `sdks/android/sample/` (`android-sdk-minimal`) example: edita
 bootstrap, Google/GitHub/Apple social sign-in, email/password sign-in, guest, session management
 (refresh, get user, sign out, delete account), locale switching, and `onAuthStateChanged` events.
 
-Uses the `open4id_sdk` Flutter plugin (`^1.0.0` from pub.dev; Android + iOS)
-which delegates
-to `sdks/android/open4id-sdk/` (Java, version 1.0.0) via platform channels and
-to the native Swift SDK (Open4IDSDK 1.0.0, resolved through Swift Package
-Manager).
+Uses `open4id_sdk` `^1.0.3` from pub.dev (Android, iOS, and macOS). Android
+delegates to `sdks/android/open4id-sdk/` (Java 1.0.2) via platform channels;
+iOS and macOS delegate to the native Swift SDK (Open4IDSDK 1.0.2) through
+Swift Package Manager.
 
 ## Prerequisites
 
@@ -23,6 +22,10 @@ Manager).
    registered for the SDK sample app.
 3. An Android device/emulator with Play Services and a signed-in Google
    account for the Google flow.
+4. For macOS: macOS 13.0+, Xcode, and Swift Package Manager enabled with
+   `flutter config --enable-swift-package-manager`. The checked-in macOS
+   runner includes the URL schemes, outbound-network entitlement, and
+   Keychain access group required by the SDK.
 
 ## Run
 
@@ -33,8 +36,7 @@ flutter build apk --debug   # or flutter run
 flutter install             # installs the debug APK
 ```
 
-> The example pins `open4id_sdk: ^1.0.0` — the first pub.dev release
-> with interactive restore (`restoreInteractive()`). On Android, hosts must
+> The example pins `open4id_sdk: ^1.0.3`, including macOS support. On Android, hosts must
 > declare `com.android.vending.BILLING` in their manifest to sell products.
 
 ## Features
@@ -103,7 +105,9 @@ forces the dependency on host apps). This example adds it as
   time.
 - Sessions live in SDK instance memory only and vanish on process death; pass
   a `SessionStore` to `Open4IDAuthClient(storage)` to persist.
-- iOS is a `platform_unavailable` stub in v1 of the Flutter plugin.
+- iOS and macOS use the shared Apple plugin sources. Google sign-in needs a
+  physical iOS device for iOS testing; macOS presents Google's browser flow
+  from the app window.
 
 ## Project structure
 
@@ -113,7 +117,8 @@ examples/flutter-sdk-minimal/
 ├── android/
 │   ├── app/src/main/AndroidManifest.xml   # deep-link intent filter
 │   └── app/src/main/kotlin/.../MainActivity.kt  # forwards activity results/deep links
-└── pubspec.yaml                     # depends on open4id_sdk ^0.3.4 (from pub.dev)
+├── macos/                            # macOS 13+ runner, URL schemes, entitlements
+└── pubspec.yaml                     # depends on open4id_sdk ^1.0.3 (from pub.dev)
 
 sdks/flutter/open4id_sdk/
 ├── lib/open4id_sdk.dart             # public Dart API
