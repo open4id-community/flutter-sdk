@@ -1,18 +1,24 @@
 # open4id_sdk
 
 Open4ID client sdk for Flutter. Android delegates to the native Java SDK
-(`com.open4id:open4id-sdk`); iOS delegates to the native Swift SDK
-(`Open4IDSDK`), resolved through the plugin's Swift Package Manager
-manifest. One Dart API for both platforms.
+(`com.open4id:open4id-sdk`); iOS and macOS share the plugin's Swift sources
+and delegate to the native Swift SDK (`Open4IDSDK`), resolved through the
+plugin's Swift Package Manager manifests. One Dart API for all three
+platforms.
+
+For a step-by-step integration walkthrough, see the [User Guide](USER_GUIDE.md).
 
 ## Status
 
 **Approved 2026-10-16.** v1 shipped Android-only (iOS was a
 `platform_unavailable` stub). **iOS support is implemented** on top of the
-`v0.4.0` native tag: same method surface, same wire maps. Provides
+`v0.4.0` native tag: same method surface, same wire maps. **macOS support**
+(macos 1.0.3) shares those Swift sources verbatim — web-session providers
+anchor to the key `NSWindow`, Google sign-in uses GoogleSignIn's native
+macOS flow, and payments run on StoreKit like iOS. Provides
 `signInWithPassword`, `continueAsGuest`, `signInWithGitHub`,
 `signInWithFacebook`, `signInWithApple`, and `signInWithGoogle` (interactive
-GoogleSignIn-iOS picker, supplied by the plugin's `Open4IDSocialClient` —
+GoogleSignIn picker, supplied by the plugin's `Open4IDSocialClient` —
 enable it per app with `configure(googleIosClientId: ...)`). `ensureSession`
 maps to `ensureSession(minValidityMs)`.
 
@@ -41,6 +47,34 @@ dependencies:
     a URL scheme in the host `Info.plist` (plus your `redirectUri` scheme).
   - The GoogleSignIn-iOS SDK itself is resolved automatically by the plugin's
     Swift Package manifest — no host dependency needed.
+
+### macOS host requirements
+
+- macOS 13.0+ deployment target.
+- Build with **Swift Package Manager** for macOS: enable
+  `flutter config --enable-swift-package-manager` and migrate the host
+  project. The plugin resolves the native `Open4IDSDK` through
+  `macos/open4id_sdk/Package.swift` — the same SPM tag as iOS, so the two
+  Apple platforms always run the same native client. CocoaPods is not
+  supported for the Apple-platform sides — the macOS podspec intentionally
+  fails fast with the reason.
+- Sandboxed hosts (default for Flutter macOS apps) need in
+  `DebugProfile.entitlements` **and** `Release.entitlements`:
+  - `com.apple.security.network.client` — every SDK call is an outbound
+    HTTPS request and the web-session providers open the default browser.
+  - The keychain access group `$(AppIdentifierPrefix)$(CFBundleIdentifier)`
+    as the **first** item — required for Keychain-backed session and
+    installation-id storage and for Google credentials (GoogleSignIn's
+    macOS requirement).
+- Add the reversed Google client id (`com.googleusercontent.apps.<client-id>`)
+  and your `redirectUri` scheme as URL types in the host `Info.plist`
+  (`CFBundleURLTypes`), same list as the iOS side.
+- Google sign-in: pass the same GCP **iOS-type** OAuth client id to
+  `configure(googleIosClientId:)`. The GoogleSignIn SDK uses the identical
+  configuration on macOS — only the presentation differs (the default
+  browser, anchored to the app's key window).
+- Attestation stays audit-only; the macOS envelope reports
+  `platform: "macos"` with `status: "unavailable"`.
 
 Or depend on the local plugin:
 
@@ -250,11 +284,12 @@ final auth = Open4IDAuthClient();
 await auth.handleNewIntent(intentDataString);
 ```
 
-### iOS
+### Apple platforms
 
-GitHub/Facebook/Apple callbacks complete inside the SDK's
+On iOS and macOS, GitHub/Facebook/Apple callbacks complete inside the SDK's
 `ASWebAuthenticationSession`
-(the plugin attaches the foreground key window as the presentation anchor).
+(the plugin attaches the foreground key window as the presentation anchor:
+`UIWindow` on iOS and `NSWindow` on macOS).
 Deep-link forwarding is not required for the standard flows; when a callback
 URL is forwarded to your app anyway (e.g. an interrupted flow that kept the
 system browser alive), pass it to `auth.handleNewIntent(...)` and the same
@@ -280,26 +315,27 @@ parked code slot when a deep link actually reaches the app.
   `SocialAuthClient.completeGoogleSignIn()`; host `MainActivity` should also
   forward `onNewIntent` URLs to `auth.handleNewIntent()` for
   GitHub/Facebook/Apple callbacks.
-- iOS platform side delegates to the native Swift SDK (`Open4IDSDK`
-  v0.4.0) via platform channels — the same
+- iOS and macOS platform sides delegate to the native Swift SDK (`Open4IDSDK`
+  v1.0.2) via platform channels — the same
   `Open4IDAuthClient` headless surface as Swift apps:
-  `bootstrap()` (`platform: "ios"` binding), `handleCallback`/PKCE,
+  `bootstrap()` (`platform: "ios"` / `"macos"` binding), `handleCallback`/PKCE,
   single-flight refresh, server-callback receipt, `signOut` with best-effort
   revocation. Social providers:
   - Apple/GitHub/Facebook: SDK-owned `ASWebAuthenticationSession` (plugin
     supplies the foreground key window as the presentation anchor).
-  - Google: interactive GoogleSignIn-iOS picker implemented by the plugin's
+  - Google: interactive GoogleSignIn picker implemented by the plugin's
     `Open4IDSocialClient` (subclass of the native client overriding
-    `getGoogleAuthorizationCode`) — the iOS analogue of the Android
+    `getGoogleAuthorizationCode`) — iOS uses its sheet and macOS uses
+    `signIn(withPresentingWindow:)`; both are the Apple analogue of Android
     `SocialAuthClient`. Client id arrives through
     `configure(googleIosClientId:)`; empty keeps the typed
     `provider_unavailable` behavior. Cancel maps to `popup_closed`,
     the interaction budget (120 s) to `popup_timeout`, other GID failures
     to `access_denied` with the `gid_*` diagnostics in `field_errors`.
-    Note: simulators cannot complete the Google keychain handshake
+    Note: iOS simulators cannot complete the Google keychain handshake
     (`gid_code=-2` keychain error); verify on a physical device.
-- Attestation stays audit-only on both platforms (Play Integrity stub on
-  Android, `unavailable` verdict on iOS until the attestKey handshake is
+- Attestation stays audit-only on all platforms (Play Integrity stub on
+  Android, `unavailable` verdict on iOS/macOS until the attestKey handshake is
   contracted).
 
 ## Security boundary

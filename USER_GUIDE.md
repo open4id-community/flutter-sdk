@@ -1,11 +1,12 @@
 # Open4ID Flutter SDK — User Guide
 
 Welcome to the Open4ID Flutter SDK (`open4id_sdk`), the Flutter authentication
-SDK for Open4ID player identity in mobile games and apps. One Dart API drives
-both platforms: Android delegates to the native Java SDK, iOS delegates to the
-native Swift SDK. This guide walks producers through installation, per-platform
-setup, configuration, sign-in, and the operational details needed to ship to
-Google Play and the App Store.
+SDK for Open4ID player identity in games and apps. One Dart API drives all
+supported platforms: Android delegates to the native Java SDK, and iOS and
+macOS share the Swift sources delegating to the native Swift SDK. This guide
+walks producers through installation, per-platform setup, configuration,
+sign-in, and the operational details needed to ship to Google Play, the App
+Store, and the Mac App Store.
 
 For a condensed reference, see [README.md](README.md).
 
@@ -15,12 +16,12 @@ For a condensed reference, see [README.md](README.md).
   authorization server — no web views you own, no OAuth secrets in the app.
 - Opaque, server-validated tokens; the SDK never parses or trusts a JWT
   locally.
-- Full API parity with the Open4ID JavaScript (`@open4id/sdk`), Android
-  (`com.open4id:open4id-sdk`), and iOS (`Open4IDSDK`) SDKs — every method
-  delegates to the platform-native client through platform channels, so
-  per-platform behavior always matches the native SDK.
-- Google sign-in works on both platforms: Google Play Services on Android,
-  the interactive GoogleSignIn-iOS sheet on iOS.
+- Authentication and payment operations delegate to the platform-native
+  clients through platform channels. The Dart facade does not expose every
+  native API; consult its API reference for supported methods.
+- Google sign-in works on all platforms: Google Play Services on Android,
+  the interactive GoogleSignIn sheet on iOS, and the native
+  `signIn(withPresentingWindow:)` browser flow on macOS.
 - Optional prebuilt login UI: a full-page view and a modal dialog widget with
   English/Vietnamese localization.
 
@@ -30,18 +31,20 @@ For a condensed reference, see [README.md](README.md).
 2. [Installation](#installation)
 3. [Android project setup](#android-project-setup)
 4. [iOS project setup](#ios-project-setup)
-5. [Configure the client](#configure-the-client)
-6. [Sign players in](#sign-players-in)
-7. [Login UI (built-in widgets)](#login-ui-built-in-widgets)
-8. [Social providers](#social-providers)
-9. [Session management](#session-management)
-10. [Player account flows](#player-account-flows)
-11. [Delegate verification to your server (server callback)](#delegate-verification-to-your-server-server-callback)
-12. [Device attestation](#device-attestation)
-13. [Error handling](#error-handling)
-14. [Token storage](#token-storage)
-15. [Security model](#security-model)
-16. [Troubleshooting](#troubleshooting)
+5. [macOS project setup](#macos-project-setup)
+6. [Configure the client](#configure-the-client)
+7. [Sign players in](#sign-players-in)
+8. [Login UI (built-in widgets)](#login-ui-built-in-widgets)
+9. [Social providers](#social-providers)
+10. [Session management](#session-management)
+11. [Player account flows](#player-account-flows)
+12. [Delegate verification to your server (server callback)](#delegate-verification-to-your-server-server-callback)
+13. [Device attestation](#device-attestation)
+14. [Payments](#payments)
+15. [Error handling](#error-handling)
+16. [Token storage](#token-storage)
+17. [Security model](#security-model)
+18. [Troubleshooting](#troubleshooting)
 
 ## Requirements
 
@@ -51,6 +54,7 @@ For a condensed reference, see [README.md](README.md).
 | Flutter | 3.16.0 or newer |
 | Android | minSdk 26 (Android 8.0); Google Play Services device for the Google flow |
 | iOS | iOS 16.0+ deployment target; Swift Package Manager enabled in the host project |
+| macOS | macOS 13.0+ deployment target; Swift Package Manager enabled in the host project |
 
 ## Installation
 
@@ -58,7 +62,7 @@ Add the package from [pub.dev](https://pub.dev/packages/open4id_sdk):
 
 ```yaml
 dependencies:
-  open4id_sdk: ^1.0.0
+  open4id_sdk: ^1.0.7
 ```
 
 ```sh
@@ -68,12 +72,14 @@ flutter pub get
 The package delegates each platform to its native SDK, resolved automatically
 at build time:
 
-- **Android** — `com.open4id:open4id-sdk:0.4.0` from Maven Central (the plugin
+- **Android** — `com.open4id:open4id-sdk:1.0.2` from Maven Central (the plugin
   declares it; no host action needed) plus the platform channel plugin
   `com.open4id.sdk.flutter.Open4idSdkPlugin`.
-- **iOS** — the native Swift SDK (`Open4IDSDK`, tag `v0.4.x`) resolved through
+- **iOS** — the native Swift SDK (`Open4IDSDK`, from `1.0.3`) resolved through
   the plugin's Swift Package manifest, plus the `GoogleSignIn-iOS` dependency
   used by the Google seam.
+- **macOS** — the same native Swift SDK and shared Apple plugin sources,
+  resolved through `macos/open4id_sdk/Package.swift`.
 
 ## Android project setup
 
@@ -92,50 +98,21 @@ Before configuring the client, your Android host needs three pieces of wiring:
        <category android:name="android.intent.category.BROWSABLE" />
        <!-- scheme/host/path must character-match your redirect URI -->
        <data android:scheme="com.example.game"
-             android:host="open4id"
-             android:pathPrefix="/callback" />
+              android:host="open4id"
+              android:pathPrefix="/" />
      </intent-filter>
    </activity>
    ```
 
-2. **Google Play Services runtime dependency.** `play-services-auth` is
-   `compileOnly` in the plugin's Android library so it never forces the
-   dependency on host apps that do not use Google sign-in. Host apps that do
-   use it add it as an `implementation` in
-   `android/app/build.gradle.kts`:
+2. **Google Play Services.** The plugin declares `play-services-auth` as a
+   runtime dependency and forwards Google activity results itself. Register
+   the Android package and signing certificate SHA-1 with Google.
 
-   ```kotlin
-   dependencies {
-       implementation 'com.google.android.gms:play-services-auth:21.2.0'
-   }
-   ```
-
-3. **Forward activity results and deep links.** The plugin owns the pending
-   transaction state; your `MainActivity` forwards the two OS callbacks that
-   carry sign-in results into it:
-
-   ```kotlin
-   import android.content.Intent
-   import io.flutter.embedding.android.FlutterActivity
-
-   class MainActivity : FlutterActivity() {
-       override fun onNewIntent(intent: Intent) {
-           super.onNewIntent(intent)
-           // GitHub/Facebook/Apple Custom Tab deep links (?code&state).
-           if (intent.data != null) {
-               com.open4id.sdk.flutter.SocialAuthClient.completeDeepLink(intent.data)
-           }
-       }
-
-       override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-           super.onActivityResult(requestCode, resultCode, data)
-           // Google account-picker result delivery.
-           if (data != null) {
-               com.open4id.sdk.flutter.SocialAuthClient.completeGoogleSignIn(requestCode, data)
-           }
-       }
-   }
-   ```
+3. **Forward social deep links.** Deliver incoming callback URLs to Dart
+   through your host's deep-link integration and call
+   `await auth.handleNewIntent(callbackUrl)`. The manifest filter must also
+   match the provider paths (`/github-callback`, `/facebook-callback`, and
+   `/apple-callback`); a filter limited to `/callback` does not match them.
 
 ## iOS project setup
 
@@ -184,6 +161,40 @@ Before configuring the client, your Android host needs three pieces of wiring:
    No `Info.plist` keys are needed for GitHub/Facebook/Apple — they use
    `ASWebAuthenticationSession`, which the SDK drives in-app.
 
+### macOS project setup
+
+The Apple sides share one set of Swift sources, so the macOS steps mirror
+the iOS ones:
+
+1. **Enable Swift Package Manager** the same way (`flutter config
+   --enable-swift-package-manager`, then one `flutter pub get` /
+   `flutter run`). The plugin resolves the native `Open4IDSDK` for macOS
+   through `macos/open4id_sdk/Package.swift` — the same SPM tag as iOS, so
+   both Apple platforms always run the same native client. CocoaPods is
+   not supported (the macOS podspec fails fast with instructions).
+
+2. **Deployment target.** Set the macOS deployment target of your host
+   Runner to **13.0** or newer (matching the native SDK).
+
+3. **Entitlements.** Flutter macOS apps run sandboxed, so add to both
+   `macos/Runner/DebugProfile.entitlements` and
+   `macos/Runner/Release.entitlements`:
+
+   - `com.apple.security.network.client` (`true`) — every SDK call is an
+     outbound HTTPS request and the GitHub/Facebook/Apple/Google flows open
+     the default browser.
+   - A keychain access group with `$(AppIdentifierPrefix)$(CFBundleIdentifier)`
+     as the **first** item (`keychain-access-groups` array) — required for
+     the Keychain-backed session and installation-id storage, and for
+     Google credentials on macOS.
+
+4. **Register both URL schemes** in `macos/Runner/Info.plist` exactly like
+   on iOS (`CFBundleURLTypes`): your Open4ID redirect scheme and, for
+   Google, the reversed GCP iOS-type client id
+   (`com.googleusercontent.apps.<client-id>`). GitHub/Facebook/Apple need
+   no scheme — they use `ASWebAuthenticationSession` anchored to the app's
+   key window.
+
 ## Configure the client
 
 Create exactly one `Open4IDAuthClient` per app (the plugin scopes the native
@@ -217,19 +228,20 @@ Parameters:
 | `environment` | `production` for store builds, `sandbox` for pre-release testing, `development` for local integration. |
 | `publicSdkKey` | Public by design (`sdk_pk_…`); safe to embed. Never embed a secret key (`sdk_sk_…`). |
 | `endpoint` | Optional override; leave the default `https://id.open4id.com/api`. A custom endpoint is invalid in `production`. |
-| `redirectUri` | Exact-match custom scheme registered for the app; `https` required in `production`. |
+| `redirectUri` | Native custom-scheme callback or an allowed HTTPS redirect. On Android the custom scheme must match the registered package name. Register the scheme with the operating system for social callbacks. |
 | `scope` | Optional, default `openid profile email`; your value must include `openid`. |
-| `packageName` | The platform's registered native binding — bundle id on iOS, package name on Android. |
+| `packageName` | The platform's registered native binding — bundle id on iOS/macOS, package name on Android. |
 | `portalOrigin` | Optional override of the Portal origin hosting the per-provider social bridges; leave for production. |
-| `googleIosClientId` | **iOS only.** The GCP *iOS-type* OAuth client id bound to your bundle. Needed for `signInWithGoogle()` on iOS; omitted/empty keeps Google reporting `client.auth.provider_unavailable`. Ignored on Android, which binds through its package name + SHA-1. |
+| `googleIosClientId` | **Apple platforms only.** The GCP *iOS-type* OAuth client id bound to your bundle. Needed for `signInWithGoogle()` on iOS and macOS; omitted/empty keeps Google reporting `client.auth.provider_unavailable`. Ignored on Android, which binds through its package name + SHA-1. |
 
-Re-running `configure` reconfigures the same client in place and clears any
-loaded session (matching native semantics).
+Re-running `configure` reconfigures the native client and clears the Dart
+session snapshot. Native configuration can restore a persisted session;
+see [Token storage](#token-storage).
 
 ## Sign players in
 
 1. **Bootstrap** — performs the native application handshake
-   (`platform: "android"` / `"ios"` + your native binding). It fetches app
+   (`platform: "android"` / `"ios"` / `"macos"` + your native binding). It fetches app
    metadata, provider availability, and login readiness, and drives the
    provider buttons in the SDK's login UI. Re-run it on each app launch.
 
@@ -280,10 +292,10 @@ try {
 // later: unsubscribe();
 ```
 
-**Non-persisted sessions:** the session lives for the client instance's
-process lifetime only (see [Token storage](#token-storage)) — players sign in
-once per app launch, while the session stays fully usable (with
-`ensureSession`-driven refresh) for the entire run.
+The Dart facade maintains its own in-memory session snapshot. Native SDKs
+also have their own default session persistence; do not assume that
+`getSession()` immediately reflects a session restored by the native layer.
+See [Token storage](#token-storage) before designing restart behavior.
 
 Error mapping note: the Dart mapper re-hydrates native errors into the typed
 classes below, so identical `catch (e) { }` code works on both platforms.
@@ -413,9 +425,8 @@ Timeout (120 s) maps to `client.auth.popup_timeout`; user cancellation to
 `popup_closed`.
 
 **Deep links:** register the scheme per platform (both setup sections above).
-On Android, forwarded `onNewIntent` completes the flow. If your app receives
-an OAuth callback URL by any other route (e.g. an interrupted flow that kept
-the browser alive), pass it to the same completion path explicitly:
+On Android, route the callback URL from your host's deep-link integration to
+the Dart completion path:
 
 ```dart
 final handled = await auth.handleNewIntent(callbackUrl);
@@ -426,10 +437,11 @@ final handled = await auth.handleNewIntent(callbackUrl);
 
 ### Observing state
 
-`onAuthStateChanged` fires on every session transition (sign-in, sign-out,
-refresh, email verification, account deletion) initiated through this client —
-across all sources including the built-in login UI. The unregister callback
-cancels the listener:
+`onAuthStateChanged` reports Dart-client state changes such as sign-in,
+sign-out, refresh, email verification, and account deletion, including
+actions initiated by the built-in Flutter login UI. It is not a general
+subscription to every native-side background state change. The unregister
+callback cancels the listener:
 
 ```dart
 final unsubscribe = auth.onAuthStateChanged((session, user) { ... });
@@ -504,7 +516,7 @@ gate.
 
 ```dart
 final verdict = await Attestation.collect();
-print(verdict.platform, verdict.status, verdict.error ?? '(no error)');
+print('${verdict.platform} ${verdict.status} ${verdict.error ?? '(no error)'}');
 ```
 
 ## Payments
@@ -613,17 +625,15 @@ unchanged, so error handling code is identical on Android and iOS.
 
 | Backend | Default | Notes |
 |---------|---------|-------|
-| In-memory | yes | Session lives for the client instance's process lifetime; lost on app close. |
-| Platform encrypted store | reserved | `SessionStore` and `EncryptedSessionStore` (EncryptedSharedPreferences/Keystore on Android, Keychain on iOS) exist in the API for a persistence integration; in this release the plugin keeps sessions memory-only and the adapters are not yet bridged. |
+| Dart session snapshot | In memory | `getSession()` reads the Dart snapshot, not the native store directly. |
+| Android native session | Private SharedPreferences by default | The native SDK can restore its session after a restart; Android backup settings can affect restoration after reinstall. |
+| Apple native session | Keychain by default | Keychain items can survive app reinstall. |
 
-Practical consequence for this release: **players re-authenticate once per app
-launch** unless your server flows tolerate it (a short-lived gameplay session
-per launch is not affected — the session is fully usable for the whole run;
-`ensureSession(minValidityMs)` keeps it fresh during play).
-
-Tokens are never written to `SharedPreferences`/`UserDefaults` by the SDK and
-never logged — session and configuration descriptions redact token values, and
-the SDK key is always truncated to its last four characters.
+The Dart constructor's `SessionStore` parameter is not currently wired to the
+native clients. `configure()` clears the Dart snapshot even when native
+configuration restores a session; test restart behavior on each platform
+before relying on `getSession()` as a persisted-session check. Avoid logging
+tokens and protect device backups and access to the app.
 
 ## Security model
 
@@ -632,9 +642,10 @@ the SDK key is always truncated to its last four characters.
   The `sdk_pk_...` key is public by design.
 - **No local JWT validation.** Player tokens are opaque and validated
   server-side. The SDK never parses a JWT nor exchanges JWKS material.
-- **Exact-match redirect URIs.** Native redirect URIs are custom schemes
-  registered per platform (`com.example.game://open4id/callback`); the Portal
-  bridges only open the exact registered scheme and native binding.
+- **Native redirects.** Register the native package or bundle identifier and
+  the callback scheme with the OS. Android custom schemes must match the
+  registered package. Provider bridge URLs must also be registered with the
+  corresponding provider.
 - **No WebView authentication.** All hosted flows use Custom Tabs (Android) or
   `ASWebAuthenticationSession` (iOS) — never a web view you own.
 
@@ -652,6 +663,6 @@ the SDK key is always truncated to its last four characters.
 | Google fails on the iOS simulator with `access_denied` and `gid_*` diagnostics | Expected — GoogleSignIn's keychain handshake cannot complete on iOS simulators; verify on a physical device. |
 | `client.auth.popup_timeout` from GitHub/Facebook/Apple | The redirect scheme is not registered (Android manifest / iOS URL Types), or the sign-in browser was dismissed/blocked; re-register and call again. |
 | `client.auth.provider_unavailable` from `signInWithFacebook` | The Facebook provider is disabled in the Publisher console (or bootstrap has no `facebook` entry); enable it and re-run `bootstrap()`. |
-| GitHub/Facebook/Apple callback arrives but the flow does not complete on Android | The host `MainActivity` does not forward `onNewIntent` to `SocialAuthClient.completeDeepLink(...)` (see [Android project setup](#android-project-setup)). |
+| GitHub/Facebook/Apple callback arrives but the flow does not complete on Android | Check that the host passes the callback URL to `auth.handleNewIntent(...)` and that the manifest matches the provider callback path (see [Android project setup](#android-project-setup)). |
 | `SdkRateLimitedError` (`150001`) | Rate limit hit; honor `retryAfterSec` before retrying the same request. |
-| Session gone after app restart | In-memory storage — see [Token storage](#token-storage). |
+| Dart session is empty after restart | The Dart snapshot is in memory; native persistence and Dart state are distinct. See [Token storage](#token-storage). |
