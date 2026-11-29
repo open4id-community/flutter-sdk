@@ -1,7 +1,52 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.0.8 (2026-11-29)
 
+- **Android native SDK 1.0.3 required** (`com.open4id:open4id-sdk:1.0.3`):
+  the native 1.0.2 artifact shipped reversed Play Billing purchase-state
+  constants, so a completed Play purchase was reported as `pending` and never
+  sent to Core API for verification. The plugin's Android payments surface
+  runs on the built-in store, so every Flutter Android host is affected until
+  it resolves 1.0.3. iOS/macOS native pin (`1.0.3`) is unchanged.
+
+## 1.0.7 (2026-11-28)
+
+- Validate both Flutter examples on macOS before release: the headless and UI
+  apps build and launch successfully.
+- Fix the macOS Google Sign-In invocation and the platform-specific Flutter
+  registrar messenger API so the Swift plugin compiles on macOS.
+
+## 1.0.6 (2026-11-28)
+
+- Require the published Open4ID iOS/macOS SDK 1.0.3, which provides the
+  native direct PayPal checkout and license APIs used by the Flutter bridge.
+
+## 1.0.5 (2026-11-28)
+
+- Fix macOS Swift Package Manager builds: import `FlutterMacOS` on macOS and
+  remove the iOS-only `FlutterFramework` package dependency from the macOS
+  plugin manifest.
+
+## 1.0.4 (2026-11-28)
+
+- Correct the 1.0.3 release metadata after publication. The macOS support,
+  Apple-platform Swift sources, and native SDK 1.0.2 pins remain unchanged.
+
+## 1.0.3 (2026-11-28)
+
+- **macOS support**: the plugin declares a `macos` platform (macOS 13+,
+  Swift Package Manager manifest at `macos/open4id_sdk/Package.swift`) and
+  the Apple plugin sources are shared verbatim between iOS and macOS —
+  one Dart API, one native client, no behavior drift. Web-session flows
+  (GitHub/Facebook/Apple) anchor to the key `NSWindow`; Google sign-in uses
+  GoogleSignIn's native `signIn(withPresentingWindow:)` from the same
+  `googleIosClientId` configuration seam as iOS; payments run on StoreKit
+  like iOS. Hosts must enable SPM for the macOS project and, for a
+  sandboxed app, add `com.apple.security.network.client` and put
+  `$(AppIdentifierPrefix)$(CFBundleIdentifier)` first in the keychain
+  access group (Keychain-backed session/device-id storage and Google
+  credentials). CocoaPods stays unsupported on the Apple sides — the
+  macOS podspec fails fast with the reason, like the iOS one.
 - **Publisher events**: `trackEvent(name, value: …)` posts `client/events`,
   the explicit counterpart of the automatic `appOpen()` ping — nothing calls
   it for you and it never touches the install/open/MAU numbers. The native
@@ -12,9 +57,9 @@
   clears the buffered and persisted queue and stops sends; `trackingEnabled()`
   reports the native state. `appOpen()` is unaffected by the switch.
   Numbers are at-least-once: a retry can inflate counts.
-- **Native SDK 1.1.0 required** (`com.open4id:open4id-sdk:1.1.0` on Android,
-  `open4id-community/ios-sdk` `from: "1.1.0"` on iOS) — the `trackEvent`
-  surface lands there first.
+- **Native SDK 1.0.2 required** (`com.open4id:open4id-sdk:1.0.2` on Android,
+  `open4id-community/ios-sdk` `from: "1.0.2"` on iOS and macOS) — the
+  `trackEvent` surface lands there first.
 
 ## 1.0.2 (2026-11-15)
 

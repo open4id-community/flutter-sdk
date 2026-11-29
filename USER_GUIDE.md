@@ -72,7 +72,7 @@ flutter pub get
 The package delegates each platform to its native SDK, resolved automatically
 at build time:
 
-- **Android** — `com.open4id:open4id-sdk:1.0.2` from Maven Central (the plugin
+- **Android** — `com.open4id:open4id-sdk:1.0.3` from Maven Central (the plugin
   declares it; no host action needed) plus the platform channel plugin
   `com.open4id.sdk.flutter.Open4idSdkPlugin`.
 - **iOS** — the native Swift SDK (`Open4IDSDK`, from `1.0.3`) resolved through

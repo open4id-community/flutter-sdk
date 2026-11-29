@@ -316,7 +316,7 @@ parked code slot when a deep link actually reaches the app.
   forward `onNewIntent` URLs to `auth.handleNewIntent()` for
   GitHub/Facebook/Apple callbacks.
 - iOS and macOS platform sides delegate to the native Swift SDK (`Open4IDSDK`
-  v1.0.2) via platform channels — the same
+  v1.0.3) via platform channels — the same
   `Open4IDAuthClient` headless surface as Swift apps:
   `bootstrap()` (`platform: "ios"` / `"macos"` binding), `handleCallback`/PKCE,
   single-flight refresh, server-callback receipt, `signOut` with best-effort
