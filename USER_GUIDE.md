@@ -62,7 +62,7 @@ Add the package from [pub.dev](https://pub.dev/packages/open4id_sdk):
 
 ```yaml
 dependencies:
-  open4id_sdk: ^1.0.7
+  open4id_sdk: ^1.0.9
 ```
 
 ```sh

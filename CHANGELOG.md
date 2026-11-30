@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.9 (2026-11-30)
+
+- Allow custom-scheme app redirect URIs in production, matching the native
+  iOS and Android SDKs. HTTP redirects remain limited to localhost in
+  development and sandbox.
+
 ## 1.0.8 (2026-11-29)
 
 - **Android native SDK 1.0.3 required** (`com.open4id:open4id-sdk:1.0.3`):

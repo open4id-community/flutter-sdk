@@ -6,9 +6,9 @@ bootstrap, login UI with email/password, sign-up, guest, Google/GitHub/Apple soc
 sign-in, session management, `onAuthStateChanged` events, and the SDK's
 `Open4IDLoginDialog` modal.
 
-Uses `open4id_sdk` `^1.0.3` from pub.dev. It delegates to
-`sdks/android/open4id-sdk/` (Java 1.0.2) via platform channels on Android,
-and to the native Swift SDK (Open4IDSDK 1.0.2, resolved through the plugin's
+Uses `open4id_sdk` `^1.0.9` from pub.dev. It delegates to
+`sdks/android/open4id-sdk/` (Java 1.0.3) via platform channels on Android,
+and to the native Swift SDK (Open4IDSDK 1.0.3, resolved through the plugin's
 Swift Package manifests) on iOS and macOS.
 
 ## Prerequisites
@@ -25,7 +25,7 @@ Swift Package manifests) on iOS and macOS.
    account for the Google flow.
 4. For iOS: Xcode with the iOS 16.0+ deployment target. On first build the
    plugin resolves `Open4IDSDK` from
-   `https://github.com/open4id-community/ios-sdk` (version `1.0.2`) and
+   `https://github.com/open4id-community/ios-sdk` (version `1.0.3`) and
    `GoogleSignIn-iOS` via Swift Package Manager. The example's
    `ios/Runner/Info.plist` already registers the redirect scheme
    (`com.open4id.example.ios`) and the Google reversed client id, and the
@@ -203,7 +203,7 @@ examples/flutter-sdk-minimal-ui/
 │   ├── Runner/Info.plist            # redirect + Google reversed-client-id URL schemes
 │   └── Runner.xcodeproj/…           # bundle com.open4id.example.ios, team LZACU2X449
 ├── macos/                            # macOS 13+ runner, URL schemes, entitlements
-└── pubspec.yaml                     # depends on open4id_sdk ^1.0.3 (from pub.dev)
+└── pubspec.yaml                     # depends on open4id_sdk ^1.0.9 (from pub.dev)
 
 sdks/flutter/open4id_sdk/
 ├── lib/open4id_sdk.dart             # public Dart API

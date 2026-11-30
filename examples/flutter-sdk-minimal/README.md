@@ -5,9 +5,9 @@ Mirrors the native `sdks/android/sample/` (`android-sdk-minimal`) example: edita
 bootstrap, Google/GitHub/Apple social sign-in, email/password sign-in, guest, session management
 (refresh, get user, sign out, delete account), locale switching, and `onAuthStateChanged` events.
 
-Uses `open4id_sdk` `^1.0.3` from pub.dev (Android, iOS, and macOS). Android
-delegates to `sdks/android/open4id-sdk/` (Java 1.0.2) via platform channels;
-iOS and macOS delegate to the native Swift SDK (Open4IDSDK 1.0.2) through
+Uses `open4id_sdk` `^1.0.9` from pub.dev (Android, iOS, and macOS). Android
+delegates to `sdks/android/open4id-sdk/` (Java 1.0.3) via platform channels;
+iOS and macOS delegate to the native Swift SDK (Open4IDSDK 1.0.3) through
 Swift Package Manager.
 
 ## Prerequisites
@@ -36,7 +36,7 @@ flutter build apk --debug   # or flutter run
 flutter install             # installs the debug APK
 ```
 
-> The example pins `open4id_sdk: ^1.0.3`, including macOS support. On Android, hosts must
+> The example pins `open4id_sdk: ^1.0.9`, including macOS support. On Android, hosts must
 > declare `com.android.vending.BILLING` in their manifest to sell products.
 
 ## Features
@@ -118,7 +118,7 @@ examples/flutter-sdk-minimal/
 │   ├── app/src/main/AndroidManifest.xml   # deep-link intent filter
 │   └── app/src/main/kotlin/.../MainActivity.kt  # forwards activity results/deep links
 ├── macos/                            # macOS 13+ runner, URL schemes, entitlements
-└── pubspec.yaml                     # depends on open4id_sdk ^1.0.3 (from pub.dev)
+└── pubspec.yaml                     # depends on open4id_sdk ^1.0.9 (from pub.dev)
 
 sdks/flutter/open4id_sdk/
 ├── lib/open4id_sdk.dart             # public Dart API

@@ -26,7 +26,7 @@ maps to `ensureSession(minValidityMs)`.
 
 ```yaml
 dependencies:
-  open4id_sdk: ^1.0.0
+  open4id_sdk: ^1.0.9
 ```
 
 ### iOS host requirements
