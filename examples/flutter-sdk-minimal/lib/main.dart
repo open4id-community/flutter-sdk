@@ -522,9 +522,37 @@ class _MinimalHomeState extends State<MinimalHome> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => _setLocale('vi'),
+                    onPressed: () => _setLocale('fr'),
                     child: Text(
-                        'Tiếng Việt${_locale == 'vi' ? ' ✓' : ''}'),
+                        'Français${_locale == 'fr' ? ' ✓' : ''}'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _setLocale('tr'),
+                    child: Text(
+                        'Türkçe${_locale == 'tr' ? ' ✓' : ''}'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _setLocale('ja'),
+                    child: Text(
+                        '日本語${_locale == 'ja' ? ' ✓' : ''}'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _setLocale('ko'),
+                    child: Text(
+                        '한국어${_locale == 'ko' ? ' ✓' : ''}'),
                   ),
                 ),
               ],

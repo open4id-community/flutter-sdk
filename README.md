@@ -13,7 +13,7 @@ For a step-by-step integration walkthrough, see the [User Guide](USER_GUIDE.md).
 **Approved 2026-10-16.** v1 shipped Android-only (iOS was a
 `platform_unavailable` stub). **iOS support is implemented** on top of the
 `v0.4.0` native tag: same method surface, same wire maps. **macOS support**
-(macos 1.0.3) shares those Swift sources verbatim — web-session providers
+(native SDK 1.1.0) shares those Swift sources verbatim — web-session providers
 anchor to the key `NSWindow`, Google sign-in uses GoogleSignIn's native
 macOS flow, and payments run on StoreKit like iOS. Provides
 `signInWithPassword`, `continueAsGuest`, `signInWithGitHub`,
@@ -26,7 +26,7 @@ maps to `ensureSession(minValidityMs)`.
 
 ```yaml
 dependencies:
-  open4id_sdk: ^1.0.9
+  open4id_sdk: ^1.1.0
 ```
 
 ### iOS host requirements
@@ -36,7 +36,7 @@ dependencies:
   `flutter config --enable-swift-package-manager` and migrate the host
   project (see flutter SPM doc: `flutter run` after `flutter pub get`; the
   plugin resolves `Open4IDSDK` from
-  `https://github.com/open4id-community/ios-sdk`, tag `v0.5.x`, via
+  `https://github.com/open4id-community/ios-sdk`, tag `v1.1.0`, via
   `ios/open4id_sdk/Package.swift`). CocoaPods is not supported for the iOS
   side — the podspec intentionally fails fast with the reason.
 - Google sign-in works out of the box once you configure it:
@@ -215,7 +215,7 @@ showOpen4IDLoginDialog(
   context,
   auth,
   bootstrap,
-  locale: 'en',
+  locale: 'en', // 'en' (default), 'fr', 'tr', 'ja', 'ko'
   appName: 'My Game',          // optional; falls back to bootstrap.displayName
   listener: (provider) {
     print('signed in via $provider');
@@ -245,7 +245,7 @@ showOpen4IDAuthView(
   context,
   auth,
   bootstrap,
-  locale: 'en',
+  locale: 'en', // 'en' (default), 'fr', 'tr', 'ja', 'ko'
   appName: 'My Game',
   listener: (provider) {
     print('signed in via $provider');
@@ -316,7 +316,7 @@ parked code slot when a deep link actually reaches the app.
   forward `onNewIntent` URLs to `auth.handleNewIntent()` for
   GitHub/Facebook/Apple callbacks.
 - iOS and macOS platform sides delegate to the native Swift SDK (`Open4IDSDK`
-  v1.0.3) via platform channels — the same
+  v1.1.0) via platform channels — the same
   `Open4IDAuthClient` headless surface as Swift apps:
   `bootstrap()` (`platform: "ios"` / `"macos"` binding), `handleCallback`/PKCE,
   single-flight refresh, server-callback receipt, `signOut` with best-effort

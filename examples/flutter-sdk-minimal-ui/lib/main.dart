@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:open4id_sdk/open4id_sdk.dart';
 
 void main() {
@@ -713,21 +714,22 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
         const SizedBox(height: 24),
         Text('Locale: ${_locale.languageCode}'),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _setLocale('en'),
-                child: const Text('English'),
+            for (final entry in const {
+              'en': 'English',
+              'fr': 'Français',
+              'tr': 'Türkçe',
+              'ja': '日本語',
+              'ko': '한국어',
+            }.entries)
+              OutlinedButton(
+                onPressed: () => _setLocale(entry.key),
+                child: Text('${entry.value}'
+                    '${_locale.languageCode == entry.key ? ' ✓' : ''}'),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _setLocale('vi'),
-                child: const Text('Tiếng Việt'),
-              ),
-            ),
           ],
         ),
       ],
@@ -740,7 +742,14 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
       title: 'Open4ID Minimal UI',
       theme: ThemeData(useMaterial3: true),
       locale: _locale,
-      supportedLocales: const [Locale('en'), Locale('vi')],
+      supportedLocales: const [
+        Locale('en'),
+        Locale('fr'),
+        Locale('tr'),
+        Locale('ja'),
+        Locale('ko'),
+      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
@@ -830,21 +839,22 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
         const SizedBox(height: 24),
         Text('Locale: ${_locale.languageCode}'),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _setLocale('en'),
-                child: const Text('English'),
+            for (final entry in const {
+              'en': 'English',
+              'fr': 'Français',
+              'tr': 'Türkçe',
+              'ja': '日本語',
+              'ko': '한국어',
+            }.entries)
+              OutlinedButton(
+                onPressed: () => _setLocale(entry.key),
+                child: Text('${entry.value}'
+                    '${_locale.languageCode == entry.key ? ' ✓' : ''}'),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _setLocale('vi'),
-                child: const Text('Tiếng Việt'),
-              ),
-            ),
           ],
         ),
       ],

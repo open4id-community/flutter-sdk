@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (2026-12-02)
+
+- **Native SDK 1.1.0 required** (`com.open4id:open4id-sdk:1.1.0` on Android,
+  `open4id-community/ios-sdk` `from: "1.1.0"` on iOS and macOS): the native
+  releases add `fr`, `tr`, `ja`, and `ko` UI message tables next to `en`
+  (default) and the undocumented `vi`. The Flutter views forward `locale`
+  unchanged, so hosts get the new languages through
+  `Open4IDAuthView(locale: 'fr')` / `Open4IDLoginDialog(locale: 'fr')` once
+  the plugin resolves the 1.1.0 natives; no Dart API change.
+
 ## 1.0.9 (2026-11-30)
 
 - Allow custom-scheme app redirect URIs in production, matching the native
