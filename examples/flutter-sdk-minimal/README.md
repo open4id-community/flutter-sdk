@@ -45,6 +45,7 @@ flutter install             # installs the debug APK
 |---------|-------------|
 | **Config** | Editable app ID, environment, public key, endpoint, redirect URI, package name, portal origin |
 | **Bootstrap** | Loads OAuth discovery + provider readiness from the dev Core API (auto-loads on launch) |
+| **App-open analytics** | One fire-and-forget `appOpen()` cold-start ping per launch (never fails, never blocks) feeds the dashboard's opens/devices with the locally minted installation id |
 | **Google sign-in** | Interactive `GoogleSignInIntent` account picker (always returns a fresh server auth code) |
 | **GitHub sign-in** | Custom Tab + deep-link callback via Portal bridge |
 | **Apple sign-in** | Custom Tab with `form_post` + deep-link callback via Portal bridge |

@@ -96,6 +96,13 @@ class _MinimalHomeState extends State<MinimalHome> {
             ' via ${entitlement.source}');
       }
     });
+    // App-open analytics: one fire-and-forget cold-start ping per launch
+    // feeds the dashboard's opens/devices. Configure first — the ping is
+    // authorized by the public SDK key exactly like bootstrap — then ping;
+    // it resolves on every path (the native side never fails the caller),
+    // so the startup code stays unguarded. The automatic bootstrap below
+    // re-configures with the same values (the playground pattern).
+    _launchAppOpenPing();
     _onBootstrap();
   }
 
@@ -157,6 +164,18 @@ class _MinimalHomeState extends State<MinimalHome> {
         .map((e) => '${e.key}=${e.value}')
         .join(', ');
     return '${_rootMessage(error)} [$detail]';
+  }
+
+  /// Fire-and-forget launch ping (see initState): configure, then
+  /// `appOpen()`. Never blocks or fails the startup path.
+  Future<void> _launchAppOpenPing() async {
+    try {
+      await _configureClient();
+      await _auth.appOpen();
+      _appendLog('appOpen ping sent (fire-and-forget)');
+    } catch (e) {
+      _appendLog('appOpen ping skipped: ${_rootMessage(e)}');
+    }
   }
 
   Future<void> _onBootstrap() async {
