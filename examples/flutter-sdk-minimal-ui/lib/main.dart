@@ -103,7 +103,15 @@ class _MinimalUiHomeState extends State<MinimalUiHome> {
         statusBarIconBrightness: Brightness.dark,
       ),
     );
-    _configureLocal().catchError((e) {
+    // App-open analytics: one fire-and-forget cold-start ping per launch
+    // feeds the dashboard's opens/devices. It resolves on every path (the
+    // native side never fails the caller), so the startup code stays
+    // unguarded; the launch configure above authorizes it (the ping is
+    // silent by design, so the outcome goes to the console only).
+    _configureLocal().then((_) async {
+      await _auth.appOpen();
+      debugPrint('Open4ID: appOpen ping sent (fire-and-forget)');
+    }).catchError((e) {
       if (mounted) setState(() => _status = 'configure failed: $e');
     });
   }

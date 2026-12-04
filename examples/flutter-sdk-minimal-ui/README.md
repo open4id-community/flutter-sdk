@@ -66,6 +66,7 @@ flutter build macos
 |---------|-------------|
 | **Config** | Editable app ID, environment, public key, endpoint, redirect URI, package name, portal origin |
 | **Bootstrap** | Loads OAuth discovery + provider readiness from the dev Core API |
+| **App-open analytics** | One fire-and-forget `appOpen()` cold-start ping per launch (never fails, never blocks) feeds the dashboard's opens/devices with the locally minted installation id |
 | **Auto-bootstrap** | "Open login UI" / "Open login dialog" auto-load bootstrap if not yet loaded |
 | **Login UI** | Flutter-built full-page screen with email/password, sign-up, forgot-password, guest |
 | **Login dialog** | SDK-provided `Open4IDLoginDialog` modal — same flows as the UI page |
