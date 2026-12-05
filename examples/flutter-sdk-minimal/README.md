@@ -5,9 +5,9 @@ Mirrors the native `sdks/android/sample/` (`android-sdk-minimal`) example: edita
 bootstrap, Google/GitHub/Apple social sign-in, email/password sign-in, guest, session management
 (refresh, get user, sign out, delete account), locale switching, and `onAuthStateChanged` events.
 
-Uses `open4id_sdk` `^1.1.0` from pub.dev (Android, iOS, and macOS). Android
-delegates to `sdks/android/open4id-sdk/` (Java 1.1.0) via platform channels;
-iOS and macOS delegate to the native Swift SDK (Open4IDSDK 1.1.0) through
+Uses `open4id_sdk` `^1.1.2` from pub.dev (Android, iOS, and macOS). Android
+delegates to `sdks/android/open4id-sdk/` (Java 1.1.2) via platform channels;
+iOS and macOS delegate to the native Swift SDK (Open4IDSDK 1.1.1) through
 Swift Package Manager.
 
 ## Prerequisites
@@ -36,7 +36,7 @@ flutter build apk --debug   # or flutter run
 flutter install             # installs the debug APK
 ```
 
-> The example pins `open4id_sdk: ^1.1.0`, including macOS support. On Android, hosts must
+> The example pins `open4id_sdk: ^1.1.2`, including macOS support. On Android, hosts must
 > declare `com.android.vending.BILLING` in their manifest to sell products.
 
 ## Features
@@ -119,7 +119,7 @@ examples/flutter-sdk-minimal/
 │   ├── app/src/main/AndroidManifest.xml   # deep-link intent filter
 │   └── app/src/main/kotlin/.../MainActivity.kt  # forwards activity results/deep links
 ├── macos/                            # macOS 13+ runner, URL schemes, entitlements
-└── pubspec.yaml                     # depends on open4id_sdk ^1.1.0 (from pub.dev)
+└── pubspec.yaml                     # depends on open4id_sdk ^1.1.2 (from pub.dev)
 
 sdks/flutter/open4id_sdk/
 ├── lib/open4id_sdk.dart             # public Dart API
@@ -130,7 +130,7 @@ sdks/flutter/open4id_sdk/
 ├── lib/src/platform_channel.dart    # method/event channels to native
 ├── lib/src/storage.dart             # SessionStore abstraction
 └── android/
-    ├── build.gradle                 # com.open4id:open4id-sdk:1.1.0 from Maven Central
+    ├── build.gradle                 # com.open4id:open4id-sdk:1.1.2 from Maven Central
     └── src/main/java/com/open4id/sdk/flutter/
         ├── Open4idSdkPlugin.java    # delegates to native Open4IDAuthClient
         └── SocialAuthClient.java    # interactive Google sign-in seam only

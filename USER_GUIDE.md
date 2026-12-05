@@ -62,7 +62,7 @@ Add the package from [pub.dev](https://pub.dev/packages/open4id_sdk):
 
 ```yaml
 dependencies:
-  open4id_sdk: ^1.1.0
+  open4id_sdk: ^1.1.2
 ```
 
 ```sh
@@ -72,10 +72,10 @@ flutter pub get
 The package delegates each platform to its native SDK, resolved automatically
 at build time:
 
-- **Android** — `com.open4id:open4id-sdk:1.1.0` from Maven Central (the plugin
+- **Android** — `com.open4id:open4id-sdk:1.1.2` from Maven Central (the plugin
   declares it; no host action needed) plus the platform channel plugin
   `com.open4id.sdk.flutter.Open4idSdkPlugin`.
-- **iOS** — the native Swift SDK (`Open4IDSDK`, from `1.1.0`) resolved through
+- **iOS** — the native Swift SDK (`Open4IDSDK`, from `1.1.1`) resolved through
   the plugin's Swift Package manifest, plus the `GoogleSignIn-iOS` dependency
   used by the Google seam.
 - **macOS** — the same native Swift SDK and shared Apple plugin sources,

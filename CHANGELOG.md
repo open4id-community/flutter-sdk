@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.2 (2026-12-05)
+
+- **Android native SDK 1.1.2 required** (`com.open4id:open4id-sdk:1.1.2`):
+  the publisher `server_callback` receipt is now header-free, matching iOS
+  and JavaScript. Core API requests still send
+  `X-Open4ID-SDK-Version`/`X-Open4ID-Api-Version`. iOS and macOS stay on the
+  native Swift SDK 1.1.1. No Dart API change.
+
+## 1.1.1 (2026-12-05)
+
+- **Native SDK 1.1.1 required** (`com.open4id:open4id-sdk:1.1.1` on Android,
+  `open4id-community/ios-sdk` `from: "1.1.1"` on iOS and macOS): the native
+  releases send the installation id on `bootstrap()` (so the dashboard counts
+  installs without an app-open ping) and stamp
+  `X-Open4ID-SDK-Version`/`X-Open4ID-Api-Version` on Core API requests. No
+  Dart API change — the plugin forwards to the natives.
+
 ## 1.1.0 (2026-12-02)
 
 - **Native SDK 1.1.0 required** (`com.open4id:open4id-sdk:1.1.0` on Android,
